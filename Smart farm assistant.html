@@ -1,0 +1,375 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Smart farm assistant</title>
+<meta name="claude:search" content="Interactive mobile app prototype for farmers. Register with soil and crop details, see crop suggestions, a daily irrigation plan in litres, a leaf photo disease check with treatment advice, and nearby input shops. Works in English and Tamil with spoken guidance. Looks like a phone screen with a bottom tab bar. Also called crop disease and water management app demo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one phone-shaped column centred on the page; header, scrolling screen, bottom tabs. Full width on phones. */
+:root{
+  --bg:#E9ECDF; --surface:#FBFBF5; --ink:#1E2A1B; --muted:#58654F; --line:#D8DCC8; --soft:#E8EFD9;
+  --leaf:#2E7B32; --leaf-ink:#FFFFFF; --water:#17699F; --water-soft:#DCEBF5; --sun:#9A6414; --sun-soft:#F6E8C9; --alert:#A93226; --alert-soft:#F6DDD8;
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter","Noto Sans Tamil",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E130D; --surface:#172015; --ink:#E6EDDB; --muted:#9BA88F; --line:#2A3626; --soft:#213020;
+  --leaf:#72C176; --leaf-ink:#0D1A0D; --water:#6DB6E8; --water-soft:#172B3A; --sun:#E5B24E; --sun-soft:#33280F; --alert:#F0887B; --alert-soft:#3A1E1A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E130D; --surface:#172015; --ink:#E6EDDB; --muted:#9BA88F; --line:#2A3626; --soft:#213020;
+  --leaf:#72C176; --leaf-ink:#0D1A0D; --water:#6DB6E8; --water-soft:#172B3A; --sun:#E5B24E; --sun-soft:#33280F; --alert:#F0887B; --alert-soft:#3A1E1A; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;
+  padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;justify-content:center}
+button,input,select{font:inherit;color:inherit}
+.phone{width:100%;max-width:410px;height:100%;max-height:800px;min-height:0;background:var(--surface);border:1px solid var(--line);border-radius:26px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 14px 40px rgba(20,30,15,.14)}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1.15;flex:1;min-width:0}
+.brand small{display:block;font-family:var(--font-body);font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:5px 11px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink)}
+.icon-btn{border:1px solid var(--line);background:none;border-radius:999px;height:32px;padding:0 12px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;cursor:pointer}
+.icon-btn svg{width:15px;height:15px}
+main{flex:1;min-height:0;overflow-y:auto;padding:16px 14px 20px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--font-display);margin:0;line-height:1.2}
+h1{font-size:25px}h2{font-size:19px}h3{font-size:15px;font-family:var(--font-body);font-weight:600}
+p{margin:0}
+.muted{color:var(--muted);font-size:13px}
+.banner{background:var(--sun-soft);color:var(--sun);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:500}
+.card{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
+.card.soft{background:var(--soft);border-color:transparent}
+.card.water{background:var(--water-soft);border-color:transparent}
+label{font-size:13px;font-weight:600;display:block;margin-bottom:4px}
+input[type=text],select{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:44px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+.field{display:block}
+.btn{border:0;border-radius:14px;background:var(--leaf);color:var(--leaf-ink);font-weight:600;padding:12px 16px;min-height:46px;cursor:pointer;width:100%}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--soft);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13.5px}
+.stat{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.big{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.slot{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface);font-variant-numeric:tabular-nums}
+.slot b{font-weight:600}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--water-soft);color:var(--water)}
+.pill.warn{background:var(--alert-soft);color:var(--alert)}
+.pill.ok{background:var(--soft);color:var(--leaf)}
+input[type=range]{width:100%;accent-color:var(--leaf);min-height:32px}
+.sl{display:flex;justify-content:space-between;font-size:13px}
+nav{display:flex;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:12px}
+nav button svg{width:22px;height:22px}
+nav button[aria-current="page"]{color:var(--leaf);background:var(--soft)}
+.preview{width:100%;aspect-ratio:4/3;border-radius:14px;object-fit:cover;background:var(--soft);border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;text-align:center;padding:12px}
+img.preview{border-style:solid}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf);width:0;transition:width 1.3s ease}
+.list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.shop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.toast{position:absolute;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:8px 14px;border-radius:12px;font-size:13px;max-width:80%;text-align:center}
+.wrap{position:relative;display:contents}
+.hero-name{display:flex;flex-direction:column;gap:2px}
+input[type=file]{display:none}
+@media (max-width:480px){body{padding-block:0;padding-left:0;padding-right:0}.phone{border-radius:0;max-height:none;border-left:0;border-right:0;border-top:0}}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="phone" id="app" aria-live="polite"></div>
+
+<script>
+const I={
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>',
+ water:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg>',
+ scan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 16c-3 0-4-3-4-5 3 0 4 1.500 4 5zm0 0c0-3.500 1-5 4-5 0 2-1 5-4 5z"/></svg>',
+ shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.500-5h13L20 9"/><path d="M4 9a2.700 2.700 0 0 0 5.300 0 2.700 2.700 0 0 0 5.400 0A2.700 2.700 0 0 0 20 9"/><path d="M5 12v8h14v-8"/></svg>',
+ speak:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.500 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13"/></svg>'
+};
+
+const T={
+en:{
+ app:'Smart farm assistant', proto:'Prototype · sample data · disease result is simulated',
+ hello:'Hello', welcomeTitle:'Farming advice that speaks your language', welcomeText:'Register once. Get crop suggestions, a daily irrigation plan, and a leaf photo check for diseases.',
+ choose:'Choose language', start:'Get started', reg:'Register your farm', regHint:'Example details are filled in. Change them to try your own.',
+ name:'Name', patta:'Patta number', district:'Location (district)', soil:'Soil type', crop:'Main crop', acres:'Land size (acres)', save:'Save and continue',
+ other:'Other',
+ soils:{red:'Red soil',black:'Black soil',alluvial:'Alluvial soil',sandy:'Sandy soil'},
+ crops:{paddy:'Paddy',groundnut:'Groundnut',tomato:'Tomato',cotton:'Cotton',maize:'Maize',sugarcane:'Sugarcane'},
+ districts:{thanjavur:'Thanjavur',madurai:'Madurai',coimbatore:'Coimbatore',salem:'Salem',trichy:'Tiruchirappalli',erode:'Erode',villupuram:'Villupuram',other:'Other'},
+ seasons:{rabi:'Rabi season (Oct–Mar)',kharif:'Kharif season (Jun–Sep)',summer:'Summer season (Apr–May)'},
+ tabs:{home:'Home',water:'Water',scan:'Scan',shops:'Shops'},
+ today:'Today’s advice', weather:'Weather (sample)', temp:'Temperature', rain:'Chance of rain', humidity:'Humidity',
+ recTitle:'Suited to your soil and season', recNote:'Prototype rule table. The full app will use agronomy and local advisory data.',
+ weekTitle:'This week on your farm',
+ act:{paddy:'Keep 2–5 cm of water in the field. Check for leaf folder and blast.',groundnut:'Weed between rows and earth up. Look for leaf spots.',tomato:'Stake the plants and remove lower yellow leaves.',cotton:'Check under the leaves for sucking pests.',maize:'Apply top-dressing fertiliser and weed the field.',sugarcane:'Earth up the rows and remove dry leaves.'},
+ plan:'Irrigation plan', tryW:'Try different weather', needed:'Water needed today', lpa:'litres per acre', total:'litres for your land', morning:'Morning', evening:'Evening',
+ skip:'Skip irrigation today. Rain is likely.', skipShort:'Skip today', reduced:'Rain may come, so the amount is reduced by half.', hot:'It is hot, so the amount is raised by 20%.', cool:'It is cool, so the amount is reduced by 20%.',
+ how:'How this is worked out', howText:'Daily crop water need in mm × 4,047 litres per mm per acre × your acres, adjusted for temperature and rain.',
+ scanTitle:'Check your crop', scanSub:'Take a clear photo of one affected leaf in daylight.', pick:'Take or choose a photo', sample:'Or try a sample leaf', sT:'Tomato leaf', sP:'Paddy leaf', sG:'Groundnut leaf',
+ noPhoto:'No photo yet', analyse:'Analyse leaf', analysing:'Looking at the leaf…', result:'Possible disease', conf:'Match (demo value)', symptoms:'Symptoms', causes:'Causes', treat:'Treatment', prevent:'Prevention', find:'Find where to buy medicine',
+ noData:'This prototype can only check tomato, paddy and groundnut leaves. Try a sample leaf instead.', labelNote:'Always follow the label dose. Ask your agriculture officer if unsure.',
+ shopsTitle:'Where to buy', shopsNeed:'You need', shopsNone:'Scan a leaf first to see what medicine to ask for.', shopsSample:'Sample data. The full app will use your location and a shop database.', open:'Open', km:'km',
+ shopTypes:['Block agro service centre','Primary agricultural cooperative society','Agriculture extension office helpdesk'],
+ listen:'Listen', noVoice:'This phone has no Tamil voice installed. Install one in your phone’s text-to-speech settings.', speakFail:'Voice is not available here.',
+ sayHome:(n,s,adv)=>`Hello ${n}. It is the ${s}. ${adv}`,
+ sayAdv:(skip,l)=> skip?'Skip irrigation today because rain is likely.':`Irrigate about ${l} litres in total today, half in the morning and the rest in the evening.`,
+ diseases:{
+  tomato:{name:'Early blight (tomato)',symptoms:'Brown spots with rings on older leaves, a yellow edge around the spot, then leaves dry and fall.',causes:'A fungus, Alternaria solani. It spreads in warm, humid weather and from infected plant waste.',treat:'Remove and destroy affected leaves. Spray a recommended fungicide such as mancozeb or a copper-based one at the label dose. Water at the base, not on the leaves.',prevent:'Rotate crops, stake plants, keep spacing, and clear old plant waste.',need:'Mancozeb or copper-based fungicide'},
+  paddy:{name:'Blast (paddy)',symptoms:'Diamond-shaped spots with grey centres and brown edges on leaves. Neck of the panicle can turn black and break.',causes:'A fungus, Magnaporthe oryzae. Too much nitrogen, cool nights and high humidity favour it.',treat:'Reduce nitrogen. Spray tricyclazole at the label dose when spots appear. Keep water in the field.',prevent:'Use resistant varieties, treat seed, and split nitrogen into small doses.',need:'Tricyclazole fungicide'},
+  groundnut:{name:'Leaf spot, tikka (groundnut)',symptoms:'Dark brown to black round spots with a yellow ring. Leaves turn yellow and fall early.',causes:'A fungus, Cercospora. Humid weather and leftover plant waste from the last crop spread it.',treat:'Spray chlorothalonil or mancozeb at the label dose. Remove old plant waste from the field.',prevent:'Rotate crops, use tolerant varieties, and treat seed before sowing.',need:'Chlorothalonil or mancozeb fungicide'}
+ }
+},
+ta:{
+ app:'ஸ்மார்ட் விவசாய உதவியாளர்', proto:'முன்மாதிரி · மாதிரி தரவு · நோய் முடிவு மாதிரியாக உருவாக்கப்படுகிறது',
+ hello:'வணக்கம்', welcomeTitle:'உங்கள் மொழியில் விவசாய ஆலோசனை', welcomeText:'ஒருமுறை பதிவு செய்யுங்கள். பயிர் பரிந்துரை, தினசரி நீர்ப்பாசனத் திட்டம், இலைப் புகைப்படம் மூலம் நோய் பரிசோதனை ஆகியவற்றைப் பெறுங்கள்.',
+ choose:'மொழியைத் தேர்வு செய்க', start:'தொடங்குங்கள்', reg:'உங்கள் பண்ணையைப் பதிவு செய்யுங்கள்', regHint:'எடுத்துக்காட்டு விவரங்கள் நிரப்பப்பட்டுள்ளன. உங்கள் விவரங்களை மாற்றி முயற்சிக்கவும்.',
+ name:'பெயர்', patta:'பட்டா எண்', district:'இடம் (மாவட்டம்)', soil:'மண் வகை', crop:'முக்கிய பயிர்', acres:'நில அளவு (ஏக்கர்)', save:'சேமித்து தொடரவும்',
+ other:'மற்றவை',
+ soils:{red:'செம்மண்',black:'கரிசல் மண்',alluvial:'வண்டல் மண்',sandy:'மணல் மண்'},
+ crops:{paddy:'நெல்',groundnut:'நிலக்கடலை',tomato:'தக்காளி',cotton:'பருத்தி',maize:'மக்காச்சோளம்',sugarcane:'கரும்பு'},
+ districts:{thanjavur:'தஞ்சாவூர்',madurai:'மதுரை',coimbatore:'கோயம்புத்தூர்',salem:'சேலம்',trichy:'திருச்சிராப்பள்ளி',erode:'ஈரோடு',villupuram:'விழுப்புரம்',other:'மற்றவை'},
+ seasons:{rabi:'ரபி பருவம் (அக்–மார்)',kharif:'காரீப் பருவம் (ஜூன்–செப்)',summer:'கோடை பருவம் (ஏப்–மே)'},
+ tabs:{home:'முகப்பு',water:'நீர்',scan:'பரிசோதனை',shops:'கடைகள்'},
+ today:'இன்றைய ஆலோசனை', weather:'வானிலை (மாதிரி)', temp:'வெப்பநிலை', rain:'மழை வாய்ப்பு', humidity:'ஈரப்பதம்',
+ recTitle:'உங்கள் மண் மற்றும் பருவத்துக்கு ஏற்றவை', recNote:'இது முன்மாதிரி விதி அட்டவணை. முழு செயலி வேளாண் தரவையும் உள்ளூர் ஆலோசனைகளையும் பயன்படுத்தும்.',
+ weekTitle:'இந்த வாரம் உங்கள் பண்ணையில்',
+ act:{paddy:'வயலில் 2–5 செ.மீ. நீர் நிறுத்தவும். இலை சுருட்டுப்புழு, குலை நோய் உள்ளதா எனப் பார்க்கவும்.',groundnut:'வரிசைகளுக்கு இடையே களை எடுத்து மண் அணைக்கவும். இலைப்புள்ளி உள்ளதா எனப் பார்க்கவும்.',tomato:'செடிகளுக்குக் கம்பு கட்டி, கீழ் உள்ள மஞ்சள் இலைகளை அகற்றவும்.',cotton:'இலைகளின் அடியில் சாறு உறிஞ்சும் பூச்சிகள் உள்ளதா எனப் பார்க்கவும்.',maize:'மேலுரம் இட்டு, களை எடுக்கவும்.',sugarcane:'வரிசைகளுக்கு மண் அணைத்து, காய்ந்த சருகுகளை நீக்கவும்.'},
+ plan:'நீர்ப்பாசனத் திட்டம்', tryW:'வெவ்வேறு வானிலையை முயற்சிக்கவும்', needed:'இன்று தேவையான நீர்', lpa:'ஏக்கருக்கு லிட்டர்', total:'உங்கள் நிலத்துக்கு லிட்டர்', morning:'காலை', evening:'மாலை',
+ skip:'இன்று நீர் பாய்ச்ச வேண்டாம். மழை வர வாய்ப்பு உள்ளது.', skipShort:'இன்று வேண்டாம்', reduced:'மழை வரலாம், அதனால் அளவு பாதியாகக் குறைக்கப்பட்டுள்ளது.', hot:'வெப்பம் அதிகம், அதனால் அளவு 20% கூட்டப்பட்டுள்ளது.', cool:'குளிர்ச்சியாக உள்ளது, அதனால் அளவு 20% குறைக்கப்பட்டுள்ளது.',
+ how:'இது எப்படி கணக்கிடப்படுகிறது', howText:'பயிரின் தினசரி நீர்த் தேவை (மி.மீ.) × ஏக்கருக்கு ஒரு மி.மீ.க்கு 4,047 லிட்டர் × உங்கள் ஏக்கர், வெப்பநிலை மற்றும் மழைக்கு ஏற்ப மாற்றப்படுகிறது.',
+ scanTitle:'உங்கள் பயிரைப் பரிசோதிக்கவும்', scanSub:'பகல் வெளிச்சத்தில் பாதிக்கப்பட்ட ஒரு இலையைத் தெளிவாகப் படம் எடுக்கவும்.', pick:'படம் எடுக்கவும் அல்லது தேர்வு செய்யவும்', sample:'அல்லது மாதிரி இலையை முயற்சிக்கவும்', sT:'தக்காளி இலை', sP:'நெல் இலை', sG:'நிலக்கடலை இலை',
+ noPhoto:'இன்னும் படம் இல்லை', analyse:'இலையை ஆய்வு செய்', analysing:'இலையைப் பார்க்கிறது…', result:'சாத்தியமான நோய்', conf:'பொருத்தம் (மாதிரி மதிப்பு)', symptoms:'அறிகுறிகள்', causes:'காரணங்கள்', treat:'சிகிச்சை', prevent:'தடுப்பு', find:'மருந்து எங்கே கிடைக்கும் எனப் பார்க்க',
+ noData:'இந்த முன்மாதிரி தக்காளி, நெல், நிலக்கடலை இலைகளை மட்டுமே பரிசோதிக்கும். மாதிரி இலையை முயற்சிக்கவும்.', labelNote:'எப்போதும் லேபிளில் உள்ள அளவைப் பின்பற்றவும். சந்தேகம் இருந்தால் வேளாண் அலுவலரிடம் கேளுங்கள்.',
+ shopsTitle:'எங்கே வாங்கலாம்', shopsNeed:'உங்களுக்குத் தேவை', shopsNone:'என்ன மருந்து கேட்க வேண்டும் என அறிய முதலில் இலையைப் பரிசோதிக்கவும்.', shopsSample:'மாதிரி தரவு. முழு செயலி உங்கள் இருப்பிடத்தையும் கடைகளின் தரவுத்தளத்தையும் பயன்படுத்தும்.', open:'திறந்திருக்கும்', km:'கி.மீ.',
+ shopTypes:['வட்டார வேளாண் சேவை மையம்','முதன்மை வேளாண் கூட்டுறவுச் சங்கம்','வேளாண் விரிவாக்க அலுவலக உதவி மையம்'],
+ listen:'கேளுங்கள்', noVoice:'இந்த தொலைபேசியில் தமிழ் குரல் நிறுவப்படவில்லை. தொலைபேசியின் text-to-speech அமைப்புகளில் ஒன்றை நிறுவவும்.', speakFail:'இங்கே குரல் வசதி கிடைக்கவில்லை.',
+ sayHome:(n,s,adv)=>`வணக்கம் ${n}. இது ${s}. ${adv}`,
+ sayAdv:(skip,l)=> skip?'மழை வர வாய்ப்பு இருப்பதால் இன்று நீர் பாய்ச்ச வேண்டாம்.':`இன்று மொத்தம் சுமார் ${l} லிட்டர் நீர் பாய்ச்சவும். பாதி காலையிலும் மீதி மாலையிலும்.`,
+ diseases:{
+  tomato:{name:'தக்காளி ஆரம்பகால இலைக்கருகல்',symptoms:'பழைய இலைகளில் வளையங்களுடன் பழுப்பு நிறப் புள்ளிகள், புள்ளியைச் சுற்றி மஞ்சள் விளிம்பு, பிறகு இலைகள் காய்ந்து உதிரும்.',causes:'அல்டர்னேரியா சோலானி என்ற பூஞ்சை. வெப்பமான ஈரப்பதமான வானிலையிலும் நோய்த் தாக்கிய செடிக் கழிவுகளிலிருந்தும் பரவும்.',treat:'பாதிக்கப்பட்ட இலைகளை அகற்றி அழிக்கவும். லேபிளில் உள்ள அளவுப்படி மான்கோசெப் அல்லது தாமிரம் சார்ந்த பூஞ்சைக்கொல்லி தெளிக்கவும். இலைகளில் படாமல் வேரில் நீர் பாய்ச்சவும்.',prevent:'பயிர் சுழற்சி செய்யவும், செடிகளுக்குக் கம்பு கட்டவும், இடைவெளி விடவும், பழைய செடிக் கழிவுகளை அகற்றவும்.',need:'மான்கோசெப் அல்லது தாமிரம் சார்ந்த பூஞ்சைக்கொல்லி'},
+  paddy:{name:'நெல் குலை நோய்',symptoms:'இலைகளில் சாம்பல் நிற மையமும் பழுப்பு விளிம்பும் கொண்ட வைர வடிவப் புள்ளிகள். கதிரின் கழுத்துப் பகுதி கருப்பாகி முறியலாம்.',causes:'மேக்னபோர்தே ஓரைசே என்ற பூஞ்சை. அதிக தழைச்சத்து, குளிர்ந்த இரவுகள், அதிக ஈரப்பதம் இதற்குச் சாதகம்.',treat:'தழைச்சத்தைக் குறைக்கவும். புள்ளிகள் தோன்றும்போது லேபிளில் உள்ள அளவுப்படி டிரைசைக்ளசோல் தெளிக்கவும். வயலில் நீர் நிறுத்தவும்.',prevent:'எதிர்ப்புத் திறன் உள்ள ரகங்களைப் பயன்படுத்தவும், விதை நேர்த்தி செய்யவும், தழைச்சத்தைச் சிறு பகுதிகளாகப் பிரித்து இடவும்.',need:'டிரைசைக்ளசோல் பூஞ்சைக்கொல்லி'},
+  groundnut:{name:'நிலக்கடலை இலைப்புள்ளி நோய் (டிக்கா)',symptoms:'மஞ்சள் வளையத்துடன் கரும்பழுப்பு முதல் கருப்பு நிற வட்டப் புள்ளிகள். இலைகள் மஞ்சளாகி முன்கூட்டியே உதிரும்.',causes:'செர்கோஸ்போரா பூஞ்சை. ஈரப்பதமான வானிலையும் முந்தைய பயிரின் கழிவுகளும் இதைப் பரப்பும்.',treat:'லேபிளில் உள்ள அளவுப்படி குளோரோதலோனில் அல்லது மான்கோசெப் தெளிக்கவும். வயலில் உள்ள பழைய செடிக் கழிவுகளை அகற்றவும்.',prevent:'பயிர் சுழற்சி செய்யவும், தாங்கும் ரகங்களைப் பயன்படுத்தவும், விதைப்புக்கு முன் விதை நேர்த்தி செய்யவும்.',need:'குளோரோதலோனில் அல்லது மான்கோசெப் பூஞ்சைக்கொல்லி'}
+ }
+}};
+
+// Crop water need in mm per day, used by the irrigation rule.
+const MM={paddy:8,groundnut:4.5,tomato:5,cotton:5,maize:5,sugarcane:7};
+// Which crops suit which soil in which season (prototype rule table).
+const REC={
+ rabi:{red:['groundnut','tomato','maize'],black:['cotton','maize','tomato'],alluvial:['paddy','sugarcane','maize'],sandy:['groundnut','tomato','maize']},
+ kharif:{red:['groundnut','maize','cotton'],black:['cotton','maize','groundnut'],alluvial:['paddy','sugarcane','maize'],sandy:['groundnut','maize','cotton']},
+ summer:{red:['tomato','maize','groundnut'],black:['maize','cotton','tomato'],alluvial:['paddy','maize','sugarcane'],sandy:['groundnut','tomato','maize']}};
+const SHOPS=[{d:2.4,h:'9:00–18:00'},{d:4.1,h:'9:30–17:00'},{d:6.8,h:'10:00–17:00'}];
+
+const S={lang:'en',step:'welcome',tab:'home',
+ p:{name:'Murugan K',patta:'123/4B',district:'thanjavur',soil:'alluvial',crop:'paddy',acres:2},
+ w:{temp:31,rain:20,hum:64},
+ scan:{img:null,kind:null,busy:false,res:null},need:null,toast:''};
+
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const t=()=>T[S.lang];
+const season=()=>{const m=new Date().getMonth()+1;return m>=6&&m<=9?'kharif':(m>=4&&m<=5?'summer':'rabi')};
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+
+function plan(){
+ const base=MM[S.p.crop];let f=1,note='';
+ if(S.w.temp>35){f*=1.2;note='hot'}else if(S.w.temp<24){f*=0.8;note='cool'}
+ let skip=false;
+ if(S.w.rain>=60)skip=true;else if(S.w.rain>=30){f*=0.5;note='reduced'}
+ const mm=base*f,lpa=mm*4047,total=lpa*S.p.acres;
+ return{skip,note,mm,lpa,total,am:total*0.5,pm:total*0.5};
+}
+
+function opts(obj,sel){return Object.entries(obj).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('')}
+
+function topbar(){
+ return `<div class="top"><div class="brand">${esc(t().app)}<small>${esc(t().proto)}</small></div>
+ <div class="seg" role="group" aria-label="Language"><button data-lang="en" aria-pressed="${S.lang==='en'}">EN</button><button data-lang="ta" aria-pressed="${S.lang==='ta'}">தமிழ்</button></div></div>`;
+}
+
+function welcome(){
+ return topbar()+`<main>
+ <div class="hero-name"><p class="muted">${esc(t().choose)}</p></div>
+ <h1>${esc(t().welcomeTitle)}</h1>
+ <p>${esc(t().welcomeText)}</p>
+ <div class="card soft"><h3>${esc(t().hello)}</h3><p class="muted">${esc(t().proto)}</p></div>
+ <button class="btn" id="go">${esc(t().start)}</button></main>`;
+}
+
+function register(){
+ const p=S.p,x=t();
+ return topbar()+`<main>
+ <h2>${esc(x.reg)}</h2><p class="muted">${esc(x.regHint)}</p>
+ <label class="field" for="f-name">${esc(x.name)}<input id="f-name" type="text" value="${esc(p.name)}" autocomplete="off"></label>
+ <label class="field" for="f-patta">${esc(x.patta)}<input id="f-patta" type="text" value="${esc(p.patta)}" autocomplete="off"></label>
+ <label class="field" for="f-district">${esc(x.district)}<select id="f-district">${opts(x.districts,p.district)}</select></label>
+ <div class="row">
+  <label class="field" for="f-soil">${esc(x.soil)}<select id="f-soil">${opts(x.soils,p.soil)}</select></label>
+  <label class="field" for="f-crop">${esc(x.crop)}<select id="f-crop">${opts(x.crops,p.crop)}</select></label>
+ </div>
+ <label class="field" for="f-acres">${esc(x.acres)}<input id="f-acres" type="text" inputmode="decimal" value="${p.acres}"></label>
+ <button class="btn" id="save">${esc(x.save)}</button></main>`;
+}
+
+function homeTab(){
+ const x=t(),p=plan(),s=season(),rec=REC[s][S.p.soil];
+ const adv=x.sayAdv(p.skip,fmt(p.total));
+ return `<h1>${esc(x.hello)}, ${esc(S.p.name)}</h1>
+ <div class="chips"><span class="chip">${esc(x.seasons[s])}</span><span class="chip">${esc(x.soils[S.p.soil])}</span><span class="chip">${esc(x.crops[S.p.crop])}</span></div>
+ <div class="card water"><h3>${esc(x.today)}</h3><p>${esc(adv)}</p>
+  <button class="icon-btn" id="listen">${I.speak}${esc(x.listen)}</button></div>
+ <div class="card"><h3>${esc(x.weather)}</h3>
+  <div class="row"><div><p class="muted">${esc(x.temp)}</p><p class="big">${S.w.temp}°</p></div><div><p class="muted">${esc(x.rain)}</p><p class="big">${S.w.rain}%</p></div><div><p class="muted">${esc(x.humidity)}</p><p class="big">${S.w.hum}%</p></div></div></div>
+ <div class="card"><h3>${esc(x.recTitle)}</h3><div class="chips">${rec.map(c=>`<span class="chip">${esc(x.crops[c])}</span>`).join('')}</div><p class="muted">${esc(x.recNote)}</p></div>
+ <div class="card soft"><h3>${esc(x.weekTitle)}</h3><p>${esc(x.act[S.p.crop])}</p></div>`;
+}
+
+function waterOut(){
+ const x=t(),p=plan();
+ const note=p.note?`<p class="muted">${esc(x[p.note])}</p>`:'';
+ return `<p class="muted">${esc(x.needed)} · ${esc(x.crops[S.p.crop])} · ${S.p.acres} ac</p>
+  ${p.skip?`<div class="stat"><span class="big">0</span><span class="pill warn">${esc(x.skipShort)}</span></div><p>${esc(x.skip)}</p>`:
+  `<div class="stat"><span class="big">${fmt(p.lpa)}</span><span>${esc(x.lpa)}</span></div>
+   <div class="stat"><span class="big" style="font-size:26px">${fmt(p.total)}</span><span>${esc(x.total)}</span></div>
+   <div class="slot"><span>${esc(x.morning)} · 6:00</span><b>${fmt(p.am)} L</b></div>
+   <div class="slot"><span>${esc(x.evening)} · 17:30</span><b>${fmt(p.pm)} L</b></div>${note}`}
+  <button class="icon-btn" id="listen">${I.speak}${esc(x.listen)}</button>`;
+}
+function waterTab(){
+ const x=t();
+ return `<h2>${esc(x.plan)}</h2>
+ <div class="card water" id="wout">${waterOut()}</div>
+ <div class="card"><h3>${esc(x.tryW)}</h3>
+  <div><div class="sl"><span>${esc(x.temp)}</span><b id="vt">${S.w.temp}°C</b></div><input id="r-temp" type="range" min="18" max="42" value="${S.w.temp}" aria-label="${esc(x.temp)}"></div>
+  <div><div class="sl"><span>${esc(x.rain)}</span><b id="vr">${S.w.rain}%</b></div><input id="r-rain" type="range" min="0" max="100" step="5" value="${S.w.rain}" aria-label="${esc(x.rain)}"></div>
+ </div>
+ <div class="card soft"><h3>${esc(x.how)}</h3><p class="muted">${esc(x.howText)}</p></div>`;
+}
+
+function scanTab(){
+ const x=t(),sc=S.scan;
+ const prev=sc.img?`<img class="preview" id="pv" src="${sc.img}" alt="">`:`<div class="preview" id="pv">${esc(x.noPhoto)}</div>`;
+ let res='';
+ if(sc.busy)res=`<div class="card"><p>${esc(x.analysing)}</p><div class="bar"><i id="pb"></i></div></div>`;
+ else if(sc.res==='none')res=`<div class="card"><p>${esc(x.noData)}</p></div>`;
+ else if(sc.res){
+  const d=x.diseases[sc.res];
+  res=`<div class="card"><span class="pill warn" style="align-self:flex-start">${esc(x.result)}</span><h2>${esc(d.name)}</h2>
+   <p class="muted">${esc(x.conf)}: ${sc.conf}%</p>
+   <div><h3>${esc(x.symptoms)}</h3><p>${esc(d.symptoms)}</p></div>
+   <div><h3>${esc(x.causes)}</h3><p>${esc(d.causes)}</p></div>
+   <div><h3>${esc(x.treat)}</h3><p>${esc(d.treat)}</p><p class="muted">${esc(x.labelNote)}</p></div>
+   <div><h3>${esc(x.prevent)}</h3><p>${esc(d.prevent)}</p></div>
+   <button class="btn" id="find">${esc(x.find)}</button>
+   <button class="icon-btn" id="listen">${I.speak}${esc(x.listen)}</button></div>`;
+ }
+ return `<h2>${esc(x.scanTitle)}</h2><p class="muted">${esc(x.scanSub)}</p>
+ ${prev}
+ <div class="row"><label class="btn ghost" for="file" style="text-align:center;display:flex;align-items:center;justify-content:center;margin:0;cursor:pointer">${esc(x.pick)}</label>
+ <input id="file" type="file" accept="image/*" capture="environment"></div>
+ <button class="btn" id="analyse"${sc.img&&!sc.busy?'':' disabled'}>${esc(x.analyse)}</button>
+ <p class="muted">${esc(x.sample)}</p>
+ <div class="chips"><button class="chip" data-sample="tomato" style="border:0;cursor:pointer;color:inherit">${esc(x.sT)}</button><button class="chip" data-sample="paddy" style="border:0;cursor:pointer;color:inherit">${esc(x.sP)}</button><button class="chip" data-sample="groundnut" style="border:0;cursor:pointer;color:inherit">${esc(x.sG)}</button></div>
+ ${res}`;
+}
+
+function shopsTab(){
+ const x=t();
+ const need=S.need?`<div class="card water"><p class="muted">${esc(x.shopsNeed)}</p><h3>${esc(x.diseases[S.need].need)}</h3><p class="muted">${esc(x.labelNote)}</p></div>`:`<div class="card"><p>${esc(x.shopsNone)}</p></div>`;
+ return `<h2>${esc(x.shopsTitle)}</h2>${need}
+ ${SHOPS.map((s,i)=>`<div class="card"><div class="shop"><div><h3>${esc(x.shopTypes[i])}</h3><p class="muted">${esc(x.open)} ${s.h}</p></div><span class="pill ok">${s.d} ${esc(x.km)}</span></div></div>`).join('')}
+ <p class="muted">${esc(x.shopsSample)}</p>`;
+}
+
+function appView(){
+ const x=t();const body={home:homeTab,water:waterTab,scan:scanTab,shops:shopsTab}[S.tab]();
+ const tabs=['home','water','scan','shops'].map(k=>`<button data-tab="${k}"${S.tab===k?' aria-current="page"':''}>${I[k==='shops'?'shop':k]}<span>${esc(x.tabs[k])}</span></button>`).join('');
+ return topbar()+`<main id="main">${body}</main><nav aria-label="Main">${tabs}</nav>${S.toast?`<div class="toast" role="status">${esc(S.toast)}</div>`:''}`;
+}
+
+function render(keepScroll){
+ const m=document.getElementById('main');const y=keepScroll&&m?m.scrollTop:0;
+ const el=document.getElementById('app');
+ el.style.position='relative';
+ el.innerHTML=S.step==='welcome'?welcome():S.step==='register'?register():appView();
+ const m2=document.getElementById('main');if(m2)m2.scrollTop=y;
+ bind();
+}
+
+function toast(msg){S.toast=msg;render(true);setTimeout(()=>{S.toast='';render(true)},3200)}
+
+function speakText(){
+ const x=t(),p=plan();
+ if(S.tab==='scan'&&S.scan.res&&S.scan.res!=='none'){const d=x.diseases[S.scan.res];return `${d.name}. ${d.treat}`}
+ return x.sayHome(S.p.name,x.seasons[season()].split(' (')[0],x.sayAdv(p.skip,fmt(p.total)));
+}
+function listen(){
+ if(!('speechSynthesis' in window)){toast(t().speakFail);return}
+ const lang=S.lang==='ta'?'ta-IN':'en-IN';
+ const voices=speechSynthesis.getVoices();
+ if(S.lang==='ta'&&voices.length&&!voices.some(v=>v.lang.toLowerCase().startsWith('ta'))){toast(t().noVoice);return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(speakText());u.lang=lang;
+  const v=voices.find(v=>v.lang.replace('_','-').toLowerCase()===lang.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));
+  if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast(t().speakFail)}
+}
+
+// Draws a simple leaf with symptom spots so the demo works without a real photo.
+function sampleLeaf(kind){
+ const c=document.createElement('canvas');c.width=480;c.height=360;const g=c.getContext('2d');
+ g.fillStyle='#CBBE9F';g.fillRect(0,0,480,360);
+ const grad=g.createLinearGradient(0,0,480,360);grad.addColorStop(0,'#5C9B3E');grad.addColorStop(1,'#2F6B2A');
+ g.fillStyle=grad;g.beginPath();g.moveTo(40,190);g.bezierCurveTo(140,20,360,20,450,180);g.bezierCurveTo(360,340,140,340,40,190);g.fill();
+ g.strokeStyle='#A8D08A';g.lineWidth=3;g.beginPath();g.moveTo(40,190);g.lineTo(440,182);g.stroke();
+ g.lineWidth=1.5;for(let i=0;i<6;i++){const x=110+i*52;g.beginPath();g.moveTo(x,187);g.lineTo(x+40,95+Math.abs(i-2)*8);g.moveTo(x,187);g.lineTo(x+40,275-Math.abs(i-2)*8);g.stroke()}
+ const R=(a,b)=>a+Math.random()*(b-a);
+ for(let i=0;i<9;i++){const x=R(110,390),y=R(90,280);
+  if(kind==='tomato'){g.fillStyle='rgba(235,200,60,.55)';g.beginPath();g.arc(x,y,24,0,7);g.fill();g.fillStyle='#6B3A1A';g.beginPath();g.arc(x,y,17,0,7);g.fill();g.strokeStyle='#C58A55';g.lineWidth=2;g.beginPath();g.arc(x,y,11,0,7);g.stroke();g.beginPath();g.arc(x,y,5,0,7);g.stroke()}
+  else if(kind==='paddy'){g.save();g.translate(x,y);g.rotate(R(-.3,.3));g.fillStyle='#6A4A2A';g.beginPath();g.moveTo(-26,0);g.lineTo(0,-10);g.lineTo(26,0);g.lineTo(0,10);g.closePath();g.fill();g.fillStyle='#BDB8A6';g.beginPath();g.moveTo(-14,0);g.lineTo(0,-4);g.lineTo(14,0);g.lineTo(0,4);g.closePath();g.fill();g.restore()}
+  else{g.fillStyle='rgba(230,200,50,.6)';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle='#2A1C14';g.beginPath();g.arc(x,y,9,0,7);g.fill()}}
+ return c.toDataURL('image/jpeg',.82);
+}
+
+function runAnalysis(){
+ S.scan.busy=true;S.scan.res=null;render(true);
+ requestAnimationFrame(()=>{const b=document.getElementById('pb');if(b)b.style.width='100%'});
+ setTimeout(()=>{
+  const k=S.scan.kind||S.p.crop;
+  if(['tomato','paddy','groundnut'].includes(k)){S.scan.res=k;S.scan.conf=84+((S.scan.seed||7)%11);S.need=k}else S.scan.res='none';
+  S.scan.busy=false;render(true);
+  const m=document.getElementById('main');if(m)m.scrollTo({top:m.scrollHeight,behavior:'smooth'});
+ },1400);
+}
+
+function bind(){
+ const q=(s,f)=>document.querySelectorAll(s).forEach(f);
+ q('[data-lang]',b=>b.onclick=()=>{S.lang=b.dataset.lang;if(S.step==='register')readForm();render(true)});
+ const go=document.getElementById('go');if(go)go.onclick=()=>{S.step='register';render()};
+ const sv=document.getElementById('save');if(sv)sv.onclick=()=>{readForm();S.step='app';S.tab='home';render()};
+ q('[data-tab]',b=>b.onclick=()=>{S.tab=b.dataset.tab;render()});
+ const l=document.getElementById('listen');if(l)l.onclick=listen;
+ const rt=document.getElementById('r-temp');if(rt)rt.oninput=()=>{S.w.temp=+rt.value;upd()};
+ const rr=document.getElementById('r-rain');if(rr)rr.oninput=()=>{S.w.rain=+rr.value;upd()};
+ const f=document.getElementById('file');if(f)f.onchange=()=>{const file=f.files[0];if(!file)return;
+  const rd=new FileReader();rd.onload=()=>{S.scan={img:rd.result,kind:null,busy:false,res:null,seed:file.size};render(true)};rd.readAsDataURL(file)};
+ q('[data-sample]',b=>b.onclick=()=>{S.scan={img:sampleLeaf(b.dataset.sample),kind:b.dataset.sample,busy:false,res:null,seed:b.dataset.sample.length*5};render(true)});
+ const a=document.getElementById('analyse');if(a)a.onclick=runAnalysis;
+ const fd=document.getElementById('find');if(fd)fd.onclick=()=>{S.tab='shops';render()};
+}
+function upd(){
+ document.getElementById('vt').textContent=S.w.temp+'°C';document.getElementById('vr').textContent=S.w.rain+'%';
+ document.getElementById('wout').innerHTML=waterOut();const l=document.getElementById('listen');if(l)l.onclick=listen;
+}
+function readForm(){
+ const g=id=>document.getElementById(id);if(!g('f-name'))return;
+ S.p.name=g('f-name').value.trim()||S.p.name;S.p.patta=g('f-patta').value.trim()||S.p.patta;
+ S.p.district=g('f-district').value;S.p.soil=g('f-soil').value;S.p.crop=g('f-crop').value;
+ const a=parseFloat(g('f-acres').value);S.p.acres=a>0&&a<500?a:S.p.acres;
+}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+render();
+</script>
+
+</body></html>
